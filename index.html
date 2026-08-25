@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPTURE QUOTE</title>
+    <link rel="stylesheet" href="https://unpkg.com/onsenui/css/onsenui.css">
+    <link rel="stylesheet" href="https://unpkg.com/onsenui/css/onsen-css-components.min.css">
+    <script src="https://unpkg.com/onsenui/js/onsenui.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</head>
+
+<style>
+    #result {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;   /* center horizontal */
+    min-height: 90vh;
+    background: linear-gradient(135deg, #f9f9f9, #e0e0e0);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    #author {
+    font-family: 'Georgia', serif;
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    }
+
+    #category {
+    font-size: 16px;
+    font-style: italic;
+    color: #7f8c8d;
+    margin-bottom: 20px;
+    }
+
+    #quote {
+    display: none;
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    line-height: 1.6;
+    color: #34495e;
+    text-align: center;
+    background: #ffffff;
+    padding: 15px 25px;
+    border-left: 5px solid #3498db;
+    border-radius: 8px;
+    max-width: 600px;
+    }
+</style>
+
+<body>
+
+
+    <ons-page>
+        <ons-toolbar>
+            <div class="center">Capture Quotes</div>
+            <div class="right">
+                <ons-toolbar-button>
+                    <a download id="screenshot">📷</a>
+                </ons-toolbar-button>
+            </div>
+        </ons-toolbar>
+
+        <ons-fab position="bottom right" onclick="getQuote()">
+            <ons-icon icon="md-plus"></ons-icon>
+        </ons-fab>
+
+        <div id="result">
+        <h1 id="author"></h1>
+        <p id="category"></p>
+        <h3 id="quote"></h3>
+        </div>
+
+    </ons-page>
+
+    <script>
+ async function getQuote() {
+    const result = document.getElementById("result");
+    const author = document.getElementById("author");
+    const category = document.getElementById("category");
+    const quote = document.getElementById("quote");
+    const screenshot = document.getElementById("screenshot");
+
+  const endpoint = "https://api.api-ninjas.com/v1/quotes";
+
+  const response = await fetch(endpoint, {
+    headers: {
+      "X-Api-Key": "DWfZsufLWiqYTJKt4EYLboViSZ5cuQK2p0XR5ZoC", // koma di sini penting
+      "Content-Type": "application/json"
+    }
+  });
+
+  const api = await response.json();
+
+  author.textContent = api[0].author;
+  category.textContent = api[0].category;
+  quote.textContent = api[0].quote;
+
+  quote.style.display = "block"
+
+  let count = 0;
+
+  screenshot.addEventListener("click", function() {
+        if(count) return window.location.reload();
+
+      html2canvas(result).then((callback) => {
+        screenshot.setAttribute("href", callback.toDataURL("image/png"));
+        screenshot.textContent = "📥";
+        count = 1;
+      });
+  });
+}
+
+</script>
+</body>
+</html>
